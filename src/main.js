@@ -12,16 +12,18 @@ const WH = 3;             // wall height
 const FINAL_FLOOR = 5;    // reach the stairs on this floor to win the run
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
+const WALKABLE = '.,~g';
 
 // ---------- Dungeon generation ----------
-// Map characters: # wall, . room floor, , corridor, ~ moss, P pillar, B brazier
+// Map characters: # wall, . room floor, , corridor, ~ moss, g outdoor grass,
+// P pillar, B brazier, T tree (inside an outdoor clearing)
 function generate(floor) {
   // retry until the start, the stairs and every enemy are reachable
   for (let tries = 0; tries < 20; tries++) { const d = tryGenerate(floor); if (reachable(d)) return d; }
   return tryGenerate(floor);
 }
 function reachable(d) {
-  const open = (i, j) => d.g[j] && '.,~'.includes(d.g[j][i]);
+  const open = (i, j) => d.g[j] && WALKABLE.includes(d.g[j][i]);
   if (!open(...d.start) || !open(...d.stairs)) return false;
   const seen = new Set([d.start.join()]), q = [d.start];
   while (q.length) {
@@ -35,11 +37,13 @@ function tryGenerate(floor) {
   const g = [...Array(H)].map(() => Array(W).fill('#'));
   const rooms = [];
   for (let t = 0; t < 400 && rooms.length < 5 + floor; t++) {
-    const w = rnd(5, 9), h = rnd(5, 9), x = rnd(1, W - w - 2), y = rnd(1, H - h - 2);
+    // about half the areas are open-air clearings; the first area of floor 1 always is
+    const out = rooms.length === 0 && floor === 1 ? true : Math.random() < 0.45;
+    const w = out ? rnd(8, 12) : rnd(5, 9), h = out ? rnd(8, 12) : rnd(5, 9), x = rnd(1, W - w - 2), y = rnd(1, H - h - 2);
     if (rooms.some(r => x < r.x + r.w + 2 && x + w + 2 > r.x && y < r.y + r.h + 2 && y + h + 2 > r.y)) continue;
-    rooms.push({ x, y, w, h, cx: x + (w >> 1), cy: y + (h >> 1) });
+    rooms.push({ x, y, w, h, out, cx: x + (w >> 1), cy: y + (h >> 1) });
   }
-  rooms.forEach(r => { for (let j = r.y; j < r.y + r.h; j++) for (let i = r.x; i < r.x + r.w; i++) g[j][i] = '.'; });
+  rooms.forEach(r => { for (let j = r.y; j < r.y + r.h; j++) for (let i = r.x; i < r.x + r.w; i++) g[j][i] = r.out ? 'g' : '.'; });
   // chain rooms nearest-first so corridors stay short
   const order = [rooms.shift()];
   while (rooms.length) {
@@ -62,9 +66,13 @@ function tryGenerate(floor) {
     for (let j = by - br; j <= by + br; j++) for (let i = bx - br; i <= bx + br; i++)
       if (g[j] && (g[j][i] === '.' || g[j][i] === ',') && Math.hypot(i - bx, j - by) < br + Math.random() * 0.8) g[j][i] = '~';
   }
-  // pillars in big rooms, a brazier in a corner of every room
+  // clearings get a few trees; indoor rooms get pillars and a brazier
   const braziers = [];
   order.forEach((r, k) => {
+    if (r.out) {
+      for (let n = rnd(1, 3); n > 0; n--) { const i = rnd(r.x + 2, r.x + r.w - 3), j = rnd(r.y + 2, r.y + r.h - 3); if (Math.abs(i - r.cx) > 1 || Math.abs(j - r.cy) > 1) g[j][i] = 'T'; }
+      return;
+    }
     if (k > 0 && r.w >= 7 && r.h >= 7) [[r.x + 1, r.y + 1], [r.x + r.w - 2, r.y + 1], [r.x + 1, r.y + r.h - 2], [r.x + r.w - 2, r.y + r.h - 2]].forEach(([i, j]) => g[j][i] = 'P');
     const [i, j] = pick([[r.x, r.y], [r.x + r.w - 1, r.y], [r.x, r.y + r.h - 1], [r.x + r.w - 1, r.y + r.h - 1]]);
     if (g[j][i] !== 'P') { g[j][i] = 'B'; braziers.push([i, j]); }
@@ -77,7 +85,7 @@ function tryGenerate(floor) {
       const roll = Math.random();
       const type = floor >= 2 && roll < 0.12 + floor * 0.03 ? 'brute' : roll < 0.45 ? 'wisp' : 'hollow';
       const i = rnd(r.x + 1, r.x + r.w - 2), j = rnd(r.y + 1, r.y + r.h - 2);
-      if ('.,~'.includes(g[j][i])) spawns.push({ type, i, j });
+      if (WALKABLE.includes(g[j][i])) spawns.push({ type, i, j });
     }
   });
   const start = order[0], end = order.at(-1);
@@ -89,9 +97,10 @@ const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'h
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0, 0, 0);
-scene.fog = new THREE.Fog(0x000000, 13, 28);
+scene.fog = new THREE.Fog(0x000000, 22, 44);
 const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 80);
-scene.add(new THREE.HemisphereLight(0x5060a0, 0x201810, 0.35));
+scene.add(new THREE.HemisphereLight(0xc8d8ff, 0x3a3020, 1.4));
+const sun = new THREE.DirectionalLight(0xfff0d8, 1.6); sun.position.set(8, 20, 6); scene.add(sun);
 
 function tex(draw, s = 128) {
   const c = document.createElement('canvas'); c.width = c.height = s; draw(c.getContext('2d'), s);
@@ -99,13 +108,17 @@ function tex(draw, s = 128) {
 }
 const brick = tex((g, s) => { g.fillStyle = '#8c7c68'; g.fillRect(0, 0, s, s); for (let y = 0; y < 4; y++) for (let x = 0; x < 3; x++) { g.fillStyle = `hsl(30,${12 + Math.random() * 10}%,${32 + Math.random() * 22}%)`; g.fillRect(x * 44 + (y % 2) * 22 - 22 + 3, y * 32 + 3, 38, 26); } });
 const stone = tex((g, s) => { for (let i = 0; i < 1600; i++) { const v = 30 + Math.random() * 40; g.fillStyle = `rgb(${v},${v},${v + 8})`; g.fillRect(Math.random() * s, Math.random() * s, 4, 4); } g.strokeStyle = '#1a1a22'; g.lineWidth = 3; g.strokeRect(0, 0, s, s); });
+const grass = tex((g, s) => { for (let i = 0; i < 1800; i++) { g.fillStyle = `hsl(${95 + Math.random() * 40},${45 + Math.random() * 20}%,${28 + Math.random() * 30}%)`; g.fillRect(Math.random() * s, Math.random() * s, 3, 6); } });
 const moss = tex((g, s) => { for (let i = 0; i < 1600; i++) { g.fillStyle = `hsl(${120 + Math.random() * 25},45%,${12 + Math.random() * 25}%)`; g.fillRect(Math.random() * s, Math.random() * s, 4, 4); } });
 
 const MAT = {
   wall: new THREE.MeshStandardMaterial({ map: brick, roughness: 0.9 }),
   floor: new THREE.MeshStandardMaterial({ map: stone, roughness: 1 }),
   moss: new THREE.MeshStandardMaterial({ map: moss, roughness: 1 }),
-  blade: new THREE.MeshStandardMaterial({ color: 0x4fc46a, roughness: 0.8 }),
+  grass: new THREE.MeshStandardMaterial({ map: grass, roughness: 1 }),
+  blade: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }),
+  trunk: new THREE.MeshStandardMaterial({ color: 0x6b4a32, roughness: 1 }),
+  leaves: new THREE.MeshStandardMaterial({ color: 0x2f8a3e, roughness: 0.9 }),
   bowl: new THREE.MeshStandardMaterial({ color: 0x3a3530 }),
   flame: new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 1.6, 0.35) }),
   portal: new THREE.MeshBasicMaterial({ color: new THREE.Color(0.4, 2.4, 3.2) }),
@@ -115,13 +128,24 @@ const GEO = {
   wall: new THREE.BoxGeometry(S, WH, S),
   tile: new THREE.PlaneGeometry(S, S).rotateX(-Math.PI / 2),
   pillar: new THREE.CylinderGeometry(0.55, 0.65, WH, 10),
-  blade: new THREE.BoxGeometry(0.05, 0.5, 0.05).translate(0, 0.25, 0),
+  blade: new THREE.BoxGeometry(0.1, 0.6, 0.1).translate(0, 0.3, 0),
+  trunk: new THREE.CylinderGeometry(0.18, 0.26, 1.4, 7).translate(0, 0.7, 0),
+  leaves: new THREE.ConeGeometry(1.05, 2.6, 7).translate(0, 2.5, 0),
   bowl: new THREE.CylinderGeometry(0.5, 0.35, 0.9, 10),
   flame: new THREE.ConeGeometry(0.35, 0.9, 8),
   ring: new THREE.TorusGeometry(0.85, 0.07, 6, 28),
   shard: new THREE.OctahedronGeometry(0.16),
 };
 const dm = new THREE.Object3D();
+// grass blades sway in the GPU, so thousands of them cost almost nothing
+const windTime = { value: 0 };
+MAT.blade.onBeforeCompile = sh => {
+  sh.uniforms.uTime = windTime;
+  sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    vec4 ip = instanceMatrix * vec4(0., 0., 0., 1.);
+    transformed.x += sin(uTime * 1.6 + ip.x * 0.6 + ip.z * 0.3) * 0.3 * position.y;
+    transformed.z += cos(uTime * 1.3 + ip.z * 0.5) * 0.18 * position.y;`);
+};
 
 // a pool of four warm lights that follow the four nearest braziers
 const fireLights = [...Array(4)].map(() => { const l = new THREE.PointLight(0xff9a40, 0, 16, 1.6); scene.add(l); return l; });
@@ -131,25 +155,31 @@ let L = null;      // current level: map data plus its scene objects
 function solidAt(x, z) {
   const r = L.g[Math.round(z / S)]; if (!r) return true;
   const c = r[Math.round(x / S)];
-  return c === undefined || c === '#' || c === 'P' || c === 'B';
+  return c === undefined || !WALKABLE.includes(c);
 }
 const blocked = (x, z, r) => solidAt(x - r, z - r) || solidAt(x + r, z - r) || solidAt(x - r, z + r) || solidAt(x + r, z + r);
 
 function buildLevel(data) {
   if (L) { scene.remove(L.group); L.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); }
   const group = new THREE.Group(); scene.add(group);
-  const walls = [], stones = [], mosses = [], pillars = [];
+  const walls = [], trees = [], stones = [], mosses = [], grasses = [], pillars = [];
   const isOpen = c => c && c !== '#';
+  const indoor = c => c && '.,~PB'.includes(c);
   for (let j = 0; j < data.H; j++) for (let i = 0; i < data.W; i++) {
     const c = data.g[j][i];
     if (c === '#') {
-      let edge = false;
-      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (data.g[j + b] && isOpen(data.g[j + b][i + a])) edge = true;
-      if (edge) walls.push([i, j]);
+      // edges of clearings are tree lines; everything else is brick
+      let edge = false, nearIn = false, nearOut = false;
+      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+        const n = data.g[j + b] && data.g[j + b][i + a];
+        if (isOpen(n)) edge = true; if (indoor(n)) nearIn = true; if (n === 'g' || n === 'T') nearOut = true;
+      }
+      if (edge) (nearOut && !nearIn ? trees : walls).push([i, j]);
       continue;
     }
-    (c === '~' ? mosses : stones).push([i, j]);
+    (c === '~' ? mosses : c === 'g' || c === 'T' ? grasses : stones).push([i, j]);
     if (c === 'P') pillars.push([i, j]);
+    if (c === 'T') trees.push([i, j]);
   }
   const inst = (geo, mat, list, y) => {
     const m = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length)); m.count = list.length;
@@ -159,6 +189,17 @@ function buildLevel(data) {
   inst(GEO.wall, MAT.wall, walls, WH / 2);
   inst(GEO.tile, MAT.floor, stones, 0);
   inst(GEO.tile, MAT.moss, mosses, 0);
+  inst(GEO.tile, MAT.grass, grasses, 0);
+  // trees, each a little different in size, lean and spot
+  const trunks = new THREE.InstancedMesh(GEO.trunk, MAT.trunk, Math.max(1, trees.length)), crowns = new THREE.InstancedMesh(GEO.leaves, MAT.leaves, Math.max(1, trees.length));
+  trunks.count = crowns.count = trees.length;
+  trees.forEach(([i, j], k) => {
+    const sc = 0.85 + Math.random() * 0.5;
+    dm.position.set(i * S + (Math.random() - 0.5) * 0.6, 0, j * S + (Math.random() - 0.5) * 0.6);
+    dm.rotation.set((Math.random() - 0.5) * 0.12, Math.random() * 6, (Math.random() - 0.5) * 0.12); dm.scale.set(sc, sc * (0.9 + Math.random() * 0.4), sc); dm.updateMatrix();
+    trunks.setMatrixAt(k, dm.matrix); crowns.setMatrixAt(k, dm.matrix);
+  });
+  group.add(trunks, crowns);
   inst(GEO.pillar, MAT.wall, pillars, WH / 2);
 
   const braziers = data.braziers.map(([i, j]) => {
@@ -168,10 +209,23 @@ function buildLevel(data) {
     group.add(bowl, flame); return { x, z, flame };
   });
 
-  // swaying moss blades (capped so phones stay smooth)
-  const bladeData = [];
-  mosses.forEach(([i, j]) => { for (let k = 0; k < 10 && bladeData.length < 1500; k++) bladeData.push({ x: i * S + (Math.random() - 0.5) * S, z: j * S + (Math.random() - 0.5) * S, h: 0.5 + Math.random(), p: Math.random() * 6 }); });
-  const blades = new THREE.InstancedMesh(GEO.blade, MAT.blade, Math.max(1, bladeData.length)); blades.count = bladeData.length; group.add(blades);
+  // grass blades: thick in the clearings, sparse on indoor moss, a few flowers
+  const bladeList = [];
+  grasses.forEach(([i, j]) => { for (let k = 0; k < 16; k++) bladeList.push([i, j, true]); });
+  mosses.forEach(([i, j]) => { for (let k = 0; k < 6; k++) bladeList.push([i, j, false]); });
+  if (bladeList.length > 9000) bladeList.length = 9000;
+  const blades = new THREE.InstancedMesh(GEO.blade, MAT.blade, Math.max(1, bladeList.length)); blades.count = bladeList.length;
+  const bc = new THREE.Color();
+  bladeList.forEach(([i, j, out], k) => {
+    dm.position.set(i * S + (Math.random() - 0.5) * S, 0, j * S + (Math.random() - 0.5) * S);
+    dm.rotation.set(0, Math.random() * 3, 0); dm.scale.set(1, out ? 0.7 + Math.random() * 1.1 : 0.5 + Math.random() * 0.8, 1); dm.updateMatrix();
+    blades.setMatrixAt(k, dm.matrix);
+    const fl = out && Math.random() < 0.025;
+    if (fl) bc.setRGB(...pick([[2.2, 2.2, 1.4], [2.4, 1.2, 1.8], [1.4, 1.8, 2.6]]));
+    else bc.setHSL(0.27 + Math.random() * 0.1, 0.6, out ? 0.35 + Math.random() * 0.25 : 0.25 + Math.random() * 0.15);
+    blades.setColorAt(k, bc);
+  });
+  group.add(blades);
 
   // stairs down: a glowing portal ring
   const [si, sj] = data.stairs;
@@ -180,7 +234,7 @@ function buildLevel(data) {
   const ringB = new THREE.Mesh(GEO.ring, MAT.portal); ringB.position.y = 1.1;
   portal.add(ringA, ringB); group.add(portal);
 
-  L = { ...data, group, braziers, blades, bladeData, portal, ringB, enemies: [], shards: [] };
+  L = { ...data, group, braziers, portal, ringB, enemies: [], shards: [] };
   data.spawns.forEach(s => spawnEnemy(s.type, s.i * S, s.j * S));
 }
 
@@ -191,7 +245,7 @@ const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.8, 4, 10), pMat); 
 const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), pMat); head.position.y = 1.5;
 const sword = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 1.1), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 1.8, 3) })); sword.position.set(0.42, 0.9, 0.45);
 player.add(body, head, sword); scene.add(player);
-const plight = new THREE.PointLight(0x9fb8ff, 10, 10, 1.5); plight.position.y = 2.2; player.add(plight);
+const plight = new THREE.PointLight(0x9fb8ff, 14, 12, 1.5); plight.position.y = 2.2; player.add(plight);
 const P = { flash: 0, hp: 10, max: 10, mp: 10, mmax: 10, inv: 0, cd: 0, combo: 0, lastHit: 0, dash: 0, dcd: 0, face: new THREE.Vector3(0, 0, 1), dashDir: new THREE.Vector3() };
 
 // ---------- Enemies ----------
@@ -266,12 +320,12 @@ const post = new THREE.ShaderMaterial({
     for(int j=-3;j<=3;j++)for(int i=-3;i<=3;i++){vec2 o=vec2(i,j);float w=exp(-dot(o,o)*.22);glow+=max(texture2D(tScene,suv+o*1.3/grid).rgb-.55,0.)*w;}
     glow*=.07;
     float lum=dot(col,vec3(.3,.59,.11));
-    float l=clamp(pow(lum,.55)*1.05,0.,.999);
+    float l=clamp(pow(lum,.45)*1.15,0.,.999);
     float gi=floor(l*${NG}.);
     vec2 lp=fract(fcd/cell);
     float g=texture2D(tFont,vec2((gi+lp.x)/${NG}.,lp.y)).r;
     vec3 hue=col/max(max(col.r,col.g),max(col.b,1e-4));
-    vec3 o=hue*g*(.3+1.4*l)+glow+vec3(.006,.008,.02);
+    vec3 o=hue*g*(.45+1.25*l)+glow+vec3(.006,.008,.02);
     o=mix(o,o*vec3(1.6,.4,.35),hurt);
     gl_FragColor=vec4(pow(max(o,0.),vec3(.4545)),1.);
   }`,
@@ -462,7 +516,7 @@ function loop() {
   sword.rotation.y *= Math.pow(0.001, dt);
   P.cd -= dt; P.dcd -= dt; P.inv -= dt; P.flash = Math.max(0, P.flash - dt);
   P.mp = Math.min(P.mmax, P.mp + dt * 0.5);
-  plight.intensity += (10 - plight.intensity) * Math.min(1, dt * 4);
+  plight.intensity += (14 - plight.intensity) * Math.min(1, dt * 4);
   player.visible = run.over && P.hp <= 0 ? false : !(P.inv > 0 && P.dash <= 0 && Math.floor(t * 20) % 2);
 
   // enemies
@@ -525,10 +579,12 @@ function loop() {
   const near = [...L.braziers].sort((a, b) => a.d - b.d);
   fireLights.forEach((l, k) => { const b = near[k]; if (b) { l.position.set(b.x, 2, b.z); l.intensity = 26 + Math.sin(t * 11 + b.x) * 4 + Math.random() * 4; } else l.intensity = 0; });
 
-  // moss sway (every other frame is plenty)
-  if (Math.floor(t * 60) % 2 === 0) {
-    L.bladeData.forEach((b, i) => { dm.position.set(b.x, 0, b.z); dm.rotation.set(Math.sin(t * 1.6 + b.x * 0.6 + b.p * 0.3) * 0.35, 0, Math.cos(t * 1.3 + b.z * 0.5) * 0.2); dm.scale.set(1, b.h, 1); dm.updateMatrix(); L.blades.setMatrixAt(i, dm.matrix); });
-    L.blades.instanceMatrix.needsUpdate = true;
+  // wind in the grass, and fireflies drifting over nearby clearings
+  windTime.value = t;
+  for (let k = 0; k < 3; k++) {
+    const fx = pp.x + (Math.random() - 0.5) * 26, fz = pp.z + (Math.random() - 0.5) * 20;
+    const row = L.g[Math.round(fz / S)];
+    if (row && row[Math.round(fx / S)] === 'g' && Math.random() < dt * 6) emit(fx, 0.4 + Math.random() * 1.4, fz, (Math.random() - 0.5) * 0.5, 0.15, (Math.random() - 0.5) * 0.5, 2.5, 1.6, 2.6, 0.7);
   }
 
   // particles

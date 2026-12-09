@@ -2,7 +2,7 @@
 
 A 3D roguelike dungeon crawler where the whole world is drawn in glowing ASCII characters.
 
-Each run takes 10 to 15 minutes: a new random dungeon every time, five floors deep, fast hack-and-slash fights, and shards you keep between runs for permanent upgrades.
+Each run takes 10 to 15 minutes: a new random world every time, five floors deep, mixing open grass clearings and dungeon halls, fast hack-and-slash fights, and shards you keep between runs for permanent upgrades.
 
 **Play it:** https://rchivr.github.io/despise--reborn/
 
