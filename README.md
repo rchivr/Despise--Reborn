@@ -2,6 +2,8 @@
 
 A 3D roguelike dungeon crawler where the whole world is drawn in glowing ASCII characters.
 
+Each run takes 10 to 15 minutes: a new random world every time, five floors deep, mixing open grass clearings and dungeon halls, fast hack-and-slash fights, and shards you keep between runs for permanent upgrades.
+
 **Play it:** https://rchivr.github.io/despise--reborn/
 
 ## Controls
@@ -9,7 +11,8 @@ A 3D roguelike dungeon crawler where the whole world is drawn in glowing ASCII c
 | Action | Keyboard | Phone |
 | --- | --- | --- |
 | Move | WASD or arrow keys | Drag on the left side of the screen |
-| Sword strike | J or Enter | STRIKE button |
+| Sword strike (hold for a 3-hit combo) | J or Enter | STRIKE button |
+| Dash (dodges hits) | Shift or K | DASH button |
 | Fire ring | Space | FIRE button |
 
 ## Project layout
