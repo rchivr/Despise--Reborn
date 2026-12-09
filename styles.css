@@ -1,26 +1,125 @@
-/* Despise Reborn: page layout, HUD and touch controls */
-:root{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#03040a;color:#e8dcc0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:"JetBrains Mono",ui-monospace,monospace}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;font-size:14px;line-height:1.5;white-space:pre;pointer-events:none;text-shadow:0 0 8px currentColor}
-.hp{color:#ff6b57}.mp{color:#ffc65a}.ok{color:#9fe8b0}
-#help{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;font-size:13px;color:#8a8aa6;text-align:right;line-height:1.5;pointer-events:none}
-#msg{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);font-size:clamp(20px,5vw,32px);font-weight:800;color:#ffd27a;text-shadow:0 0 18px #ff9a2a;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
-#load{position:fixed;inset:0;display:grid;place-items:center;font-size:16px;color:#8a8aa6}
-#acts{position:fixed;right:16px;bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,72px);gap:8px}
-button{height:72px;font:800 15px "JetBrains Mono",monospace;color:#e8dcc0;background:rgba(20,22,40,.55);border:1px solid rgba(255,210,140,.25);border-radius:16px;touch-action:none;-webkit-tap-highlight-color:transparent}
-button:active{background:rgba(255,170,60,.25);border-color:#ffb350}
-button:focus-visible{outline:2px solid #ffc65a}
-#fire{color:#ffc65a;text-shadow:0 0 10px #ff9a2a}
-#stick{position:fixed;width:120px;height:120px;border-radius:50%;border:1px solid rgba(255,210,140,.3);background:rgba(20,22,40,.35);transform:translate(-50%,-50%);display:none;pointer-events:none}
-#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,190,90,.35)}
-#hint{position:fixed;left:16px;bottom:max(24px,env(safe-area-inset-bottom));font-size:13px;color:#8a8aa6;pointer-events:none}
-@media(hover:hover) and (pointer:fine){#acts{opacity:.4}#acts:hover{opacity:1}#hint{display:none}}
-#dash{color:#9fd8ff}
-#over{position:fixed;inset:0;display:grid;place-items:center;background:rgba(3,4,10,.72);backdrop-filter:blur(2px)}
-#over[hidden]{display:none}
-#over .card{text-align:center;padding:28px 32px;max-width:min(92vw,420px)}
-#over h1{margin:0 0 14px;font-size:clamp(26px,7vw,40px);color:#ffd27a;text-shadow:0 0 18px #ff9a2a}
-#over pre{margin:0 0 22px;font:500 15px/1.7 "JetBrains Mono",monospace;color:#e8dcc0;white-space:pre-wrap}
-#again{height:56px;padding:0 28px;font-size:16px;color:#ffd27a;border-color:#ffb350}
+/* Despise Reborn: page layout, HUD, menus and touch controls */
+:root {
+  color-scheme: dark;
+  --ink: #efe4c8; --dim: #9a94a8; --gold: #d9a94a; --gold2: #ffd27a;
+  --plate: rgba(10, 10, 18, .88); --edge: #6b5530; --hp: #c8322a; --hp2: #ff6b57; --mp: #2f8ad8; --mp2: #8fd8ff;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; min-width: 0 }
+html, body { margin: 0; height: 100%; background: #03040a; color: var(--ink); overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block }
+button { font: 700 14px "JetBrains Mono", monospace; color: var(--ink); background: #1a1824; border: 1px solid var(--edge); border-radius: 8px; padding: 10px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+button:hover:not(:disabled) { border-color: var(--gold); background: #24202e }
+button:disabled { opacity: .45; cursor: default }
+button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px }
+#load { position: fixed; inset: 0; display: grid; place-items: center; color: var(--dim); font-size: 16px }
+
+/* ---------- HUD: portrait medallion, bars, ability slots ---------- */
+#hud { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 12px; pointer-events: none; display: none }
+body.playing #hud { display: block }
+#plate { display: flex; align-items: center; gap: 0 }
+#portrait { position: relative; z-index: 2; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #2a2436, #0c0b14 70%); border: 4px solid var(--gold); box-shadow: 0 0 0 2px #2a1e0c, 0 0 18px rgba(217, 169, 74, .35); display: grid; place-items: center; overflow: hidden }
+#portrait pre { margin: 0; font: 800 11px/1.05 "JetBrains Mono", monospace; color: #ffe2a8; text-shadow: 0 0 6px #ff9a2a }
+#portrait.hurt { border-color: var(--hp2); box-shadow: 0 0 0 2px #3a0c0c, 0 0 22px rgba(255, 80, 60, .7) }
+#portrait.hurt pre { color: #ffb0a0 }
+#bars { margin-left: -14px; padding: 8px 14px 8px 22px; background: var(--plate); border: 1px solid var(--edge); border-left: 0; border-radius: 0 12px 12px 0; display: grid; gap: 5px; width: min(46vw, 330px) }
+#counters { display: flex; justify-content: flex-end; gap: 16px; font-size: 13px; font-weight: 800 }
+#shardCount { color: var(--gold2); text-shadow: 0 0 8px rgba(255, 190, 80, .6) }
+#sinCount { color: #d88ae0; text-shadow: 0 0 8px rgba(220, 120, 230, .5) }
+.bar { position: relative; height: 16px; background: #1a0e10; border: 1px solid #000; outline: 1px solid var(--edge); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%) }
+.bar .fill { position: absolute; inset: 0 auto 0 0; width: 100%; transition: width .15s }
+#hpBar .fill { background: linear-gradient(#ff7a64, var(--hp) 55%, #7a1410) }
+#mpBar { height: 12px; background: #0a1420 }
+#mpBar .fill { background: repeating-linear-gradient(90deg, var(--mp2) 0 6px, var(--mp) 6px 9px) }
+.bar .txt { position: relative; display: block; font-size: 11px; line-height: 16px; padding-left: 6px; font-weight: 800; text-shadow: 0 1px 2px #000 }
+#mpBar .txt { line-height: 12px; font-size: 10px }
+#dashPips { display: flex; gap: 4px }
+#dashPips i { width: 18px; height: 6px; background: #2a2a3a; transform: skewX(-20deg) }
+#dashPips i.on { background: #9fd8ff; box-shadow: 0 0 6px #6fc0ff }
+#slots { display: flex; gap: 14px; margin: 10px 0 0 14px; align-items: center }
+.slot { position: relative; width: 46px; height: 46px; transform: rotate(45deg); background: var(--plate); border: 2px solid var(--gold); border-radius: 6px; padding: 0; display: grid; place-items: center; overflow: hidden; pointer-events: auto }
+.slot .ico { transform: rotate(-45deg); font-size: 20px; font-weight: 800; color: var(--gold2); text-shadow: 0 0 8px #ff9a2a }
+#slotDash .ico { color: #9fd8ff; text-shadow: 0 0 8px #4fb0ff }
+.slot .cd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0, 0, 0, .65) }
+.slot .key { position: absolute; transform: rotate(-45deg); bottom: -2px; right: -2px; font-size: 8px; background: #0c0b14; padding: 1px 3px; border-radius: 3px; color: var(--dim) }
+.slot.locked { border-color: #555 }
+#slotDash { pointer-events: none }
+#specialName { font-size: 12px; font-weight: 700; color: var(--ink); background: var(--plate); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--edge) }
+#floorTag { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; font-size: 13px; font-weight: 700; background: var(--plate); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 10px; display: none; text-align: right; max-width: 44vw }
+body.playing #floorTag { display: block }
+#bossBar { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(70vw, 560px); text-align: center; background: var(--plate); border: 1px solid var(--edge); border-radius: 10px; padding: 6px 12px 10px }
+#bossBar[hidden] { display: none }
+#bossName { font-size: 14px; font-weight: 800; color: var(--gold2); margin-bottom: 4px; text-shadow: 0 0 10px #ff7a2a }
+#bossBar .track { height: 10px; background: #1a0e10; border: 1px solid var(--edge) }
+#bossBar .fill { height: 100%; background: linear-gradient(#ff7a64, var(--hp)) }
+#msg { position: fixed; left: 50%; top: 28%; transform: translate(-50%, -50%); font-size: clamp(20px, 5vw, 32px); font-weight: 800; color: var(--gold2); text-shadow: 0 0 14px #000, 0 0 18px #ff9a2a; text-align: center; opacity: 0; transition: opacity .4s; pointer-events: none; width: 90vw }
+#prompt { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); background: var(--plate); border-color: var(--gold); color: var(--gold2); font-size: 15px }
+#prompt[hidden] { display: none }
+#keys { position: fixed; right: 12px; bottom: 10px; font-size: 11px; color: var(--dim); background: var(--plate); padding: 4px 8px; border-radius: 6px; display: none; pointer-events: none }
+body.playing.desktop #keys { display: block }
+
+/* ---------- Touch controls ---------- */
+#stick { position: fixed; width: 120px; height: 120px; border-radius: 50%; border: 1px solid rgba(255, 210, 140, .3); background: rgba(20, 22, 40, .35); transform: translate(-50%, -50%); display: none; pointer-events: none }
+#knob { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: rgba(255, 190, 90, .35) }
+#touch { position: fixed; right: 12px; bottom: max(16px, env(safe-area-inset-bottom)); display: none; grid-template-columns: repeat(2, 76px); gap: 8px }
+body.playing.touch #touch { display: grid }
+#touch button { height: 64px; background: var(--plate); font-size: 13px }
+#tAttack { color: var(--gold2) } #tDash { color: #9fd8ff } #tSpecial { color: #d88ae0 }
+
+/* ---------- Map ---------- */
+#mapView { position: fixed; inset: 0; z-index: 20; background: #05060c }
+#mapView[hidden] { display: none }
+#mapView canvas { cursor: grab; touch-action: none }
+.mapBar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; padding: 10px 14px max(10px, env(safe-area-inset-bottom)); background: var(--plate); border-top: 1px solid var(--edge) }
+.mapBar span { margin-right: auto; color: var(--dim); font-size: 13px }
+
+/* ---------- Dialog ---------- */
+#dialog { position: fixed; inset: 0; z-index: 15; display: grid; place-items: end center; padding: 20px; background: linear-gradient(transparent 30%, rgba(3, 4, 10, .85)) }
+#dialog[hidden] { display: none }
+#dialog .card { width: min(640px, 100%); background: var(--plate); border: 1px solid var(--gold); border-radius: 12px; padding: 18px 20px; margin-bottom: max(10px, env(safe-area-inset-bottom)) }
+#dlgWho { color: var(--gold2); font-weight: 800; font-size: 15px; margin-bottom: 6px }
+#dlgText { margin: 0 0 14px; line-height: 1.55; font-size: 15px }
+#dlgOpts { display: grid; gap: 8px }
+#dlgOpts button { text-align: left; font-size: 14px; line-height: 1.4 }
+#dlgOpts .num { display: inline-block; width: 22px; color: var(--gold) }
+#dlgOpts small { display: block; color: var(--dim); font-weight: 500; margin: 2px 0 0 22px }
+
+/* ---------- Camp ---------- */
+#camp { position: fixed; inset: 0; z-index: 12; overflow-y: auto; background: radial-gradient(ellipse at 50% 20%, #2a1a0c, #07060c 60%); touch-action: pan-y }
+#camp[hidden] { display: none }
+.campWrap { max-width: 1080px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 18px 40px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)) }
+.campWrap header, .campWrap .fire, #descend { grid-column: 1 / -1 }
+.campWrap h1 { margin: 0; font-size: clamp(28px, 6vw, 44px); color: var(--gold2); text-shadow: 0 0 20px #ff7a1a }
+.campWrap header p { margin: 4px 0 0; color: var(--dim) }
+.bank { margin-top: 8px; font-size: 18px; font-weight: 800; color: var(--gold2) }
+.fire { margin: 0; text-align: center; color: #ff9a3a; font: 800 16px/1.15 "JetBrains Mono", monospace; text-shadow: 0 0 12px #ff6a00; animation: flick 1.2s infinite alternate }
+@keyframes flick { from { opacity: .8 } to { opacity: 1; text-shadow: 0 0 20px #ff8a10 } }
+@media (prefers-reduced-motion: reduce) { .fire { animation: none } }
+.campWrap section { background: var(--plate); border: 1px solid var(--edge); border-radius: 12px; padding: 14px 16px }
+.campWrap h2 { margin: 0 0 6px; font-size: 18px; color: var(--gold2) }
+.campWrap h3 { margin: 14px 0 6px; font-size: 13px; color: var(--dim) }
+.q { color: #d8c8a8; font-style: italic; margin: 0 0 10px; line-height: 1.5 }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #2a2434 }
+.row small { color: var(--dim) } .row.dim b { color: var(--dim) }
+.row button { flex: none; min-width: 86px }
+.pips { color: var(--gold); font-size: 11px; letter-spacing: 1px }
+.tags { display: flex; flex-wrap: wrap; gap: 6px }
+.tags span { font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid #3a3444; color: var(--dim) }
+.tags span.on { border-color: var(--gold); color: var(--gold2) }
+#descend { justify-self: center; font-size: 18px; padding: 14px 34px; color: var(--gold2); border-color: var(--gold); background: #2a1c0c }
+
+/* ---------- Run over ---------- */
+#over { position: fixed; inset: 0; z-index: 16; display: grid; place-items: center; background: rgba(3, 4, 10, .78) }
+#over[hidden] { display: none }
+#over .card { text-align: center; padding: 28px 32px; max-width: min(92vw, 520px); background: var(--plate); border: 1px solid var(--gold); border-radius: 14px }
+#over h1 { margin: 0 0 10px; font-size: clamp(24px, 6vw, 36px); color: var(--gold2); text-shadow: 0 0 18px #ff9a2a }
+#over p { line-height: 1.55; margin: 0 0 14px }
+#over pre { margin: 0 0 20px; font: 500 14px/1.7 "JetBrains Mono", monospace; white-space: pre-wrap; text-align: left; display: inline-block }
+
+@media (max-width: 600px) {
+  #portrait { width: 68px; height: 68px; border-width: 3px }
+  #portrait pre { font-size: 8px }
+  #bars { width: 52vw; padding: 6px 10px 6px 18px }
+  #floorTag { font-size: 11px; max-width: 38vw }
+  .slot { width: 38px; height: 38px }
+}

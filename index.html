@@ -4,20 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Despise Reborn</title>
-<meta name="description" content="Despise Reborn: a 3D roguelike dungeon crawler drawn entirely in glowing ASCII characters.">
+<meta name="description" content="Despise Reborn: a 3D roguelike through the seven sins, drawn entirely in glowing ASCII characters.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
 </head>
 <body>
 <div id="load">Lighting the braziers…</div>
-<div id="hud"></div>
-<div id="help">Move: WASD / arrows<br>Strike: J (hold for combos)<br>Dash: Shift or K<br>Fire ring: Space</div>
+
+<div id="hud">
+  <div id="plate">
+    <div id="portrait"><pre id="face"></pre></div>
+    <div id="bars">
+      <div id="counters"><span id="sinCount" title="Sin gathered this run">✝ 0</span><span id="shardCount" title="Shards">◆ 0</span></div>
+      <div class="bar" id="hpBar"><div class="fill"></div><span class="txt"></span></div>
+      <div class="bar" id="mpBar"><div class="fill"></div><span class="txt"></span></div>
+      <div id="dashPips"></div>
+    </div>
+  </div>
+  <div id="slots">
+    <button class="slot" id="slotSpecial" aria-label="Special ability, tap to switch"><span class="ico"></span><span class="cd"></span><span class="key">RMB</span></button>
+    <div class="slot" id="slotDash"><span class="ico">»</span><span class="cd"></span><span class="key">Shift</span></div>
+    <div id="specialName"></div>
+  </div>
+</div>
+<div id="floorTag"></div>
+<div id="bossBar" hidden><div id="bossName"></div><div class="track"><div class="fill"></div></div></div>
 <div id="msg"></div>
+<button id="prompt" hidden></button>
+<div id="keys">WASD move · Shift dash · Left click attack · Right click special · Q switch special · E talk · M map</div>
+
 <div id="stick"><div id="knob"></div></div>
-<div id="hint">drag here to move</div>
-<div id="acts"><button id="dash" aria-label="Dash">DASH<br>»</button><button id="strike" aria-label="Sword strike">STRIKE<br>/</button><button id="fire" aria-label="Fire ring spell">FIRE<br>✶</button></div>
-<div id="over" hidden><div class="card"><h1 id="overTitle"></h1><pre id="overStats"></pre><button id="again">Run again</button></div></div>
+<div id="touch">
+  <button id="tMap">MAP</button><button id="tDash">DASH<br>»</button><button id="tSpecial">SPECIAL</button><button id="tAttack">ATTACK<br>/</button>
+</div>
+
+<div id="mapView" hidden>
+  <canvas id="mapCanvas"></canvas>
+  <div class="mapBar"><span>Paused · drag to move · scroll or pinch to zoom</span>
+    <button id="mapZoomOut" aria-label="Zoom out">−</button><button id="mapZoomIn" aria-label="Zoom in">+</button><button id="mapCenter">Center</button><button id="mapClose">Close (M)</button></div>
+</div>
+<div id="dialog" hidden><div class="card"><div id="dlgWho"></div><p id="dlgText"></p><div id="dlgOpts"></div></div></div>
+<div id="camp" hidden></div>
+<div id="over" hidden><div class="card"><h1 id="overTitle"></h1><p id="overText"></p><pre id="overStats"></pre><button id="overBtn">Return to camp</button></div></div>
+
 <script type="module" src="src/main.js"></script>
 </body>
 </html>
