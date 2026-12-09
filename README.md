@@ -1,26 +1,33 @@
 # Despise Reborn
 
-A 3D roguelike dungeon crawler where the whole world is drawn in glowing ASCII characters.
+A 3D roguelike where the whole world is drawn in glowing ASCII characters.
 
-Each run takes 10 to 15 minutes: a new random world every time, five floors deep, mixing open grass clearings and dungeon halls, fast hack-and-slash fights, and shards you keep between runs for permanent upgrades.
+In this world magic comes from sinning. Each run takes you down through seven floors, one for each deadly sin (Sloth, Gluttony, Lust, Envy, Greed, Wrath, and Pride, the kingdom itself), to the hundred-year-old King at the bottom. Every floor ends in a boss you can kill, to take that sin's magic, or spare, to unlock two-handed weapons. Strangers along the way offer power for a price, and each choice pushes you toward the Crown or the Rebels. Shards you collect buy permanent upgrades from the Trader at camp.
 
 **Play it:** https://rchivr.github.io/despise--reborn/
 
 ## Controls
 
-| Action | Keyboard | Phone |
+| Action | Keyboard and mouse | Phone |
 | --- | --- | --- |
-| Move | WASD or arrow keys | Drag on the left side of the screen |
-| Sword strike (hold for a 3-hit combo) | J or Enter | STRIKE button |
-| Dash (dodges hits) | Shift or K | DASH button |
-| Fire ring | Space | FIRE button |
+| Move | WASD | Drag on the left side of the screen |
+| Attack (hold for a 3-hit combo) | Left click | ATTACK button |
+| Special: shield parry, weapon art or a sin spell | Right click | SPECIAL button |
+| Dash (dodges hits) | Shift | DASH button |
+| Switch special | Q, mouse wheel or 1-8 | Tap the special slot |
+| Talk to a stranger | E | Tap the prompt |
+| Map (pauses the game, drag to move, scroll to zoom) | M or Tab | MAP button |
 
 ## Project layout
 
 ```
-index.html      the page: HUD and buttons
-styles.css      how the page and controls look
-src/main.js     the game: world, player, enemies, effects, ASCII renderer
+index.html       the page: HUD, map, dialogs, camp
+styles.css       how all of that looks
+src/config.js    game data: sins, bosses, spells, weapons, stats, encounters, endings
+src/dungeon.js   builds a new random floor every run
+src/save.js      the save file kept in your browser
+src/ui.js        HUD, map, dialogs, camp and end screens
+src/main.js      the game: 3D world, player, enemies, combat, ASCII renderer
 ```
 
 ## Run it on your computer
@@ -29,6 +36,6 @@ Open the folder in VS Code, install the **Live Preview** extension, right-click 
 
 ## How the ASCII look works
 
-The 3D scene is rendered to a tiny image, one pixel per character cell. A shader then swaps each pixel for a character, using denser ones (`. : - = + * % # @`) for brighter pixels and keeping the pixel's color. Bright things like flames and spells also spill a soft glow into nearby cells.
+The 3D scene is rendered to a small image with 2x2 pixels for every character cell. A shader compares those four pixels with all 95 printable ASCII characters and picks the one whose shape fits best, so a bright top edge gets a different symbol than a bright bottom corner. Where the depth jumps, at the edge of a tree, a wall or a monster, it draws an outline with `| - / \` instead. Bright things like flames and spells also spill a soft glow into nearby cells.
 
 Built with [three.js](https://threejs.org/).
