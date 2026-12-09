@@ -1,0 +1,20 @@
+/* Despise Reborn: page layout, HUD and touch controls */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#03040a;color:#e8dcc0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font-family:"JetBrains Mono",ui-monospace,monospace}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;font-size:14px;line-height:1.5;white-space:pre;pointer-events:none;text-shadow:0 0 8px currentColor}
+.hp{color:#ff6b57}.mp{color:#ffc65a}.ok{color:#9fe8b0}
+#help{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;font-size:13px;color:#8a8aa6;text-align:right;line-height:1.5;pointer-events:none}
+#tag{position:fixed;font-size:12px;color:#ffb3a8;text-shadow:0 0 6px #ff4a3a;transform:translate(-50%,-100%);white-space:pre;text-align:center;pointer-events:none}
+#msg{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);font-size:clamp(20px,5vw,32px);font-weight:800;color:#ffd27a;text-shadow:0 0 18px #ff9a2a;text-align:center;opacity:0;transition:opacity .4s;pointer-events:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:16px;color:#8a8aa6}
+#acts{position:fixed;right:16px;bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,76px);gap:10px}
+button{height:76px;font:800 15px "JetBrains Mono",monospace;color:#e8dcc0;background:rgba(20,22,40,.55);border:1px solid rgba(255,210,140,.25);border-radius:16px;touch-action:none;-webkit-tap-highlight-color:transparent}
+button:active{background:rgba(255,170,60,.25);border-color:#ffb350}
+button:focus-visible{outline:2px solid #ffc65a}
+#fire{color:#ffc65a;text-shadow:0 0 10px #ff9a2a}
+#stick{position:fixed;width:120px;height:120px;border-radius:50%;border:1px solid rgba(255,210,140,.3);background:rgba(20,22,40,.35);transform:translate(-50%,-50%);display:none;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,190,90,.35)}
+#hint{position:fixed;left:16px;bottom:max(24px,env(safe-area-inset-bottom));font-size:13px;color:#8a8aa6;pointer-events:none}
+@media(hover:hover) and (pointer:fine){#acts{opacity:.4}#acts:hover{opacity:1}#hint{display:none}}
