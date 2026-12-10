@@ -14,39 +14,25 @@ button:disabled { opacity: .45; cursor: default }
 button:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px }
 #load { position: fixed; inset: 0; display: grid; place-items: center; color: var(--dim); font-size: 16px }
 
-/* ---------- HUD: portrait medallion, bars, ability slots ---------- */
-#hud { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 12px; pointer-events: none; display: none }
-body.playing #hud { display: block }
-#plate { display: flex; align-items: center; gap: 0 }
-#portrait { position: relative; z-index: 2; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #2a2436, #0c0b14 70%); border: 4px solid var(--gold); box-shadow: 0 0 0 2px #2a1e0c, 0 0 18px rgba(217, 169, 74, .35); display: grid; place-items: center; overflow: hidden }
-#portrait pre { margin: 0; font: 800 11px/1.05 "JetBrains Mono", monospace; color: #ffe2a8; text-shadow: 0 0 6px #ff9a2a }
-#portrait.hurt { border-color: var(--hp2); box-shadow: 0 0 0 2px #3a0c0c, 0 0 22px rgba(255, 80, 60, .7) }
-#portrait.hurt pre { color: #ffb0a0 }
-#bars { margin-left: -14px; padding: 8px 14px 8px 22px; background: var(--plate); border: 1px solid var(--edge); border-left: 0; border-radius: 0 12px 12px 0; display: grid; gap: 5px; width: min(46vw, 330px) }
-#counters { display: flex; justify-content: flex-end; gap: 16px; font-size: 13px; font-weight: 800 }
-#shardCount { color: var(--gold2); text-shadow: 0 0 8px rgba(255, 190, 80, .6) }
-#sinCount { color: #d88ae0; text-shadow: 0 0 8px rgba(220, 120, 230, .5) }
-.bar { position: relative; height: 16px; background: #1a0e10; border: 1px solid #000; outline: 1px solid var(--edge); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%) }
-.bar .fill { position: absolute; inset: 0 auto 0 0; width: 100%; transition: width .15s }
-#hpBar .fill { background: linear-gradient(#ff7a64, var(--hp) 55%, #7a1410) }
-#mpBar { height: 12px; background: #0a1420 }
-#mpBar .fill { background: repeating-linear-gradient(90deg, var(--mp2) 0 6px, var(--mp) 6px 9px) }
-.bar .txt { position: relative; display: block; font-size: 11px; line-height: 16px; padding-left: 6px; font-weight: 800; text-shadow: 0 1px 2px #000 }
-#mpBar .txt { line-height: 12px; font-size: 10px }
-#dashPips { display: flex; gap: 4px }
-#dashPips i { width: 18px; height: 6px; background: #2a2a3a; transform: skewX(-20deg) }
-#dashPips i.on { background: #9fd8ff; box-shadow: 0 0 6px #6fc0ff }
-#slots { display: flex; gap: 14px; margin: 10px 0 0 14px; align-items: center }
-.slot { position: relative; width: 46px; height: 46px; transform: rotate(45deg); background: var(--plate); border: 2px solid var(--gold); border-radius: 6px; padding: 0; display: grid; place-items: center; overflow: hidden; pointer-events: auto }
-.slot .ico { transform: rotate(-45deg); font-size: 20px; font-weight: 800; color: var(--gold2); text-shadow: 0 0 8px #ff9a2a }
-#slotDash .ico { color: #9fd8ff; text-shadow: 0 0 8px #4fb0ff }
-.slot .cd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0, 0, 0, .65) }
-.slot .key { position: absolute; transform: rotate(-45deg); bottom: -2px; right: -2px; font-size: 8px; background: #0c0b14; padding: 1px 3px; border-radius: 3px; color: var(--dim) }
-.slot.locked { border-color: #555 }
-#slotDash { pointer-events: none }
-#specialName { font-size: 12px; font-weight: 700; color: var(--ink); background: var(--plate); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--edge) }
-#floorTag { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; font-size: 13px; font-weight: 700; background: var(--plate); border: 1px solid var(--edge); border-radius: 8px; padding: 6px 10px; display: none; text-align: right; max-width: 44vw }
-body.playing #floorTag { display: block }
+/* ---------- HUD: hearts and mana only ---------- */
+#hud { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 14px; pointer-events: none; display: none; gap: 8px; align-items: flex-start }
+body.playing #hud { display: flex }
+#hearts { display: flex; flex-wrap: wrap; gap: 2px; max-width: 290px; padding: 6px 10px; background: rgba(4, 5, 10, .72); border-radius: 10px; font: 800 26px/1 "JetBrains Mono", monospace }
+#hearts i { font-style: normal; width: 24px; text-align: center; color: #3a1c22; text-shadow: 0 1px 0 #000 }
+#hearts i.full { color: #ff4a4a; text-shadow: 0 0 6px rgba(255, 60, 60, .55), 0 1px 0 #000 }
+#hearts i.half { background: linear-gradient(90deg, #ff4a4a 50%, #3a1c22 50%); -webkit-background-clip: text; background-clip: text; color: transparent }
+#hud.hurt #hearts { animation: thump .25s }
+@keyframes thump { 50% { transform: scale(1.08) } }
+@media (prefers-reduced-motion: reduce) { #hud.hurt #hearts { animation: none } }
+#mana { margin: 0; padding: 6px 10px; background: rgba(4, 5, 10, .72); border-radius: 10px; font: 800 13px/1.05 "JetBrains Mono", monospace; color: #6b6478; white-space: pre }
+#mana .ink { color: var(--ink-c, #b48cff); text-shadow: 0 0 6px var(--ink-c, #b48cff) }
+#mana .glass { color: #9a94a8 }
+#mana .flame { color: #ffb347; text-shadow: 0 0 8px #ff8a1a }
+#mana .wax { color: #e8dcc0 }
+#toast { position: absolute; left: 0; top: calc(100% + 6px); font-size: 13px; font-weight: 800; color: var(--gold2); background: rgba(4, 5, 10, .72); padding: 4px 10px; border-radius: 8px; opacity: 0; transition: opacity .3s; white-space: nowrap }
+#toast.on { opacity: 1 }
+#npcLabel { position: fixed; transform: translate(-50%, -100%); font-size: 12px; font-weight: 700; color: #ffe2a8; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none; white-space: nowrap }
+#npcLabel[hidden] { display: none }
 #bossBar { position: fixed; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(70vw, 560px); text-align: center; background: var(--plate); border: 1px solid var(--edge); border-radius: 10px; padding: 6px 12px 10px }
 #bossBar[hidden] { display: none }
 #bossName { font-size: 14px; font-weight: 800; color: var(--gold2); margin-bottom: 4px; text-shadow: 0 0 10px #ff7a2a }
@@ -55,16 +41,15 @@ body.playing #floorTag { display: block }
 #msg { position: fixed; left: 50%; top: 28%; transform: translate(-50%, -50%); font-size: clamp(20px, 5vw, 32px); font-weight: 800; color: var(--gold2); text-shadow: 0 0 14px #000, 0 0 18px #ff9a2a; text-align: center; opacity: 0; transition: opacity .4s; pointer-events: none; width: 90vw }
 #prompt { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); background: var(--plate); border-color: var(--gold); color: var(--gold2); font-size: 15px }
 #prompt[hidden] { display: none }
-#keys { position: fixed; right: 12px; bottom: 10px; font-size: 11px; color: var(--dim); background: var(--plate); padding: 4px 8px; border-radius: 6px; display: none; pointer-events: none }
-body.playing.desktop #keys { display: block }
 
 /* ---------- Touch controls ---------- */
 #stick { position: fixed; width: 120px; height: 120px; border-radius: 50%; border: 1px solid rgba(255, 210, 140, .3); background: rgba(20, 22, 40, .35); transform: translate(-50%, -50%); display: none; pointer-events: none }
 #knob { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: rgba(255, 190, 90, .35) }
 #touch { position: fixed; right: 12px; bottom: max(16px, env(safe-area-inset-bottom)); display: none; grid-template-columns: repeat(2, 76px); gap: 8px }
+#tSwap, #tMap { height: 44px !important; font-size: 11px !important }
 body.playing.touch #touch { display: grid }
 #touch button { height: 64px; background: var(--plate); font-size: 13px }
-#tAttack { color: var(--gold2) } #tDash { color: #9fd8ff } #tSpecial { color: #d88ae0 }
+#tAttack { color: var(--gold2) } #tDash { color: #9fd8ff } #tSpell, #tSwap { color: #d88ae0 } #tBlock { color: #e8e2d4 }
 
 /* ---------- Map ---------- */
 #mapView { position: fixed; inset: 0; z-index: 20; background: #05060c }
@@ -117,9 +102,9 @@ body.playing.touch #touch { display: grid }
 #over pre { margin: 0 0 20px; font: 500 14px/1.7 "JetBrains Mono", monospace; white-space: pre-wrap; text-align: left; display: inline-block }
 
 @media (max-width: 600px) {
-  #portrait { width: 68px; height: 68px; border-width: 3px }
-  #portrait pre { font-size: 8px }
-  #bars { width: 52vw; padding: 6px 10px 6px 18px }
-  #floorTag { font-size: 11px; max-width: 38vw }
-  .slot { width: 38px; height: 38px }
+  #hearts { font-size: 20px; max-width: 200px } #hearts i { width: 18px }
+  #mana { font-size: 10px }
 }
+.manaPick { margin-top: 10px; display: flex; gap: 8px; align-items: center; color: var(--dim); font-size: 13px }
+.manaPick button { padding: 6px 12px; font-size: 13px }
+.manaPick button:disabled { opacity: 1; border-color: var(--gold); color: var(--gold2) }

@@ -10,8 +10,9 @@ export const WALL_H = 3;        // base wall height
 export const SINS = [
   {
     id: 'sloth', name: 'Sloth', place: 'The Fogbound Hollow', element: 'time',
-    fog: 0x1c2232, fogNear: 10, fogFar: 30, sky: 0xaab8d8, ground: 0x3a3848, wall: 0x8a90a0, floor: 0x5a5e6e, grassHue: 0.45, grassSat: 0.25,
-    accent: [1.4, 1.9, 2.8], outdoor: 0.6, trees: ['dead', 'round'], props: ['bones', 'lantern', 'rock'],
+    fog: 0x141a18, fogNear: 10, fogFar: 30, sky: 0xc4d2cc, ground: 0x2a3028, wall: 0x8a9090, floor: 0x5a5e5a, grassHue: 0.3, grassSat: 0.32,
+    accent: [1.4, 1.9, 2.8], outdoor: 0.75, trees: ['dead', 'round', 'willow'], props: ['bones', 'lantern', 'rock', 'web', 'stump'],
+    decor: ['log', 'reeds', 'pond', 'stump', 'rock', 'web', 'tent', 'sleeper', 'mushroom', 'bush'], decorDensity: 0.16, mist: true,
     mobs: [
       { name: 'Drifter', shape: 'orb', color: 0x8a96b8, eye: [1.6, 2.2, 3.4] },
       { name: 'Sleeper', shape: 'robe', color: 0x6a7088, eye: [2.2, 2.6, 3.6] },
@@ -23,6 +24,7 @@ export const SINS = [
     id: 'gluttony', name: 'Gluttony', place: 'The Rotting Sewers', element: 'void',
     fog: 0x141c0c, fogNear: 14, fogFar: 36, sky: 0xc8d8a0, ground: 0x3a3a20, wall: 0x6a7050, floor: 0x585e40, grassHue: 0.2, grassSat: 0.55,
     accent: [2.0, 2.8, 0.6], outdoor: 0.3, trees: ['dead'], props: ['barrel', 'bones', 'mushroom'],
+    decor: ['barrel','bones','mushroom','pond','log'], decorDensity: 0.06,
     mobs: [
       { name: 'Sewer Rat', shape: 'rat', color: 0x6a5a48, eye: [3.4, 1.2, 0.6] },
       { name: 'Glutton', shape: 'robe', color: 0x7a7040, eye: [3, 2.6, 0.5] },
@@ -34,6 +36,7 @@ export const SINS = [
     id: 'lust', name: 'Lust', place: 'The Velvet Gallery', element: 'mind',
     fog: 0x22101e, fogNear: 16, fogFar: 40, sky: 0xf0c8e8, ground: 0x3a2034, wall: 0xb08aa8, floor: 0x7a5a72, grassHue: 0.88, grassSat: 0.45,
     accent: [3.0, 1.2, 2.4], outdoor: 0.35, trees: ['round'], props: ['statue', 'lantern', 'banner'],
+    decor: ['statue','bush','banner','pond'], decorDensity: 0.06,
     mobs: [
       { name: 'Siren', shape: 'orb', color: 0xd890c8, eye: [3.4, 1.4, 2.8], ranged: true },
       { name: 'Charmer', shape: 'robe', color: 0x9a5a8a, eye: [3.4, 1.2, 2.4] },
@@ -45,6 +48,7 @@ export const SINS = [
     id: 'envy', name: 'Envy', place: 'The Serpent Gardens', element: 'mimic',
     fog: 0x0c1c14, fogNear: 16, fogFar: 40, sky: 0xb8f0c8, ground: 0x203a28, wall: 0x5a8a68, floor: 0x40604a, grassHue: 0.36, grassSat: 0.6,
     accent: [0.6, 3.2, 1.4], outdoor: 0.65, trees: ['round', 'pine'], props: ['rock', 'statue', 'bush'],
+    decor: ['bush','rock','statue','pond','stump'], decorDensity: 0.06,
     mobs: [
       { name: 'Serpent', shape: 'rat', color: 0x4a8a50, eye: [1.0, 3.6, 1.2] },
       { name: 'Copycat', shape: 'robe', color: 0x3a6a48, eye: [1.2, 3.4, 1.6] },
@@ -56,6 +60,7 @@ export const SINS = [
     id: 'greed', name: 'Greed', place: 'The Gilded Mines', element: 'gravity',
     fog: 0x1c1408, fogNear: 14, fogFar: 36, sky: 0xffe0a0, ground: 0x3a2c18, wall: 0x9a8050, floor: 0x6a5838, grassHue: 0.12, grassSat: 0.55,
     accent: [3.4, 2.4, 0.6], outdoor: 0.3, trees: ['pine'], props: ['crate', 'barrel', 'gold'],
+    decor: ['crate','barrel','gold','rock'], decorDensity: 0.06,
     mobs: [
       { name: 'Goblin', shape: 'imp', color: 0x6a8a3a, eye: [3.6, 2.8, 0.4] },
       { name: 'Mimic', shape: 'chest', color: 0x8a6a30, eye: [3.6, 0.8, 0.4] },
@@ -67,6 +72,7 @@ export const SINS = [
     id: 'wrath', name: 'Wrath', place: 'The Ashen Front', element: 'fire',
     fog: 0x200a04, fogNear: 14, fogFar: 36, sky: 0xffb890, ground: 0x3a1a10, wall: 0x6a4038, floor: 0x4a3028, grassHue: 0.06, grassSat: 0.5,
     accent: [3.8, 1.4, 0.3], outdoor: 0.5, trees: ['dead'], props: ['rock', 'bones', 'ember'],
+    decor: ['rock','bones','ember','stump','log'], decorDensity: 0.06,
     mobs: [
       { name: 'Ash Spirit', shape: 'orb', color: 0xc85a30, eye: [4, 1.6, 0.3] },
       { name: 'Berserker', shape: 'robe', color: 0x7a3028, eye: [4, 1.0, 0.3] },
@@ -78,6 +84,7 @@ export const SINS = [
     id: 'pride', name: 'Pride', place: 'The Kingdom', element: 'light',
     fog: 0x1a1a24, fogNear: 18, fogFar: 46, sky: 0xffffff, ground: 0x6a6460, wall: 0xe8e4d8, floor: 0xb8b2a4, grassHue: 0.3, grassSat: 0.5,
     accent: [3.4, 3.2, 2.2], outdoor: 0.45, trees: ['round', 'pine'], props: ['statue', 'banner', 'gold'],
+    decor: ['statue','bush','banner','pond','rock'], decorDensity: 0.06,
     mobs: [
       { name: 'Cherub', shape: 'orb', color: 0xf0e8d0, eye: [3.6, 3.4, 2.4] },
       { name: 'Living Statue', shape: 'statue', color: 0xe0dcd0, eye: [3.6, 3.2, 1.6] },
@@ -87,9 +94,8 @@ export const SINS = [
   },
 ];
 
-// ---------- Specials (right click). Shield is the starting secondary; spells come from sinning ----------
+// ---------- Spells (Q). They come from sinning; right click is always block ----------
 export const SPELLS = {
-  shield:  { name: 'Shield Parry', icon: '◘', mana: 0,  cd: 0.6, desc: 'Block and parry. A well-timed parry stuns and reflects.' },
   time:    { name: 'Stillness',    icon: '◷', mana: 30, cd: 6,   sin: 'sloth',    desc: 'Slows every enemy nearby.' },
   void:    { name: 'Void Maw',     icon: '●', mana: 35, cd: 5,   sin: 'gluttony', desc: 'A black hole that pulls in and devours.' },
   mind:    { name: 'Enthrall',     icon: '♥', mana: 30, cd: 6,   sin: 'lust',     desc: 'Charms an enemy to fight for you.' },
