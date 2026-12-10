@@ -19,30 +19,18 @@
 <div id="load">Lighting the braziers…</div>
 
 <div id="hud">
-  <div id="plate">
-    <div id="portrait"><pre id="face"></pre></div>
-    <div id="bars">
-      <div id="counters"><span id="sinCount" title="Sin gathered this run">✝ 0</span><span id="shardCount" title="Shards">◆ 0</span></div>
-      <div class="bar" id="hpBar"><div class="fill"></div><span class="txt"></span></div>
-      <div class="bar" id="mpBar"><div class="fill"></div><span class="txt"></span></div>
-      <div id="dashPips"></div>
-    </div>
-  </div>
-  <div id="slots">
-    <button class="slot" id="slotSpecial" aria-label="Special ability, tap to switch"><span class="ico"></span><span class="cd"></span><span class="key">RMB</span></button>
-    <div class="slot" id="slotDash"><span class="ico">»</span><span class="cd"></span><span class="key">Shift</span></div>
-    <div id="specialName"></div>
-  </div>
+  <div id="hearts" aria-label="Health"></div>
+  <pre id="mana" aria-label="Mana"></pre>
+  <div id="toast"></div>
 </div>
-<div id="floorTag"></div>
 <div id="bossBar" hidden><div id="bossName"></div><div class="track"><div class="fill"></div></div></div>
 <div id="msg"></div>
 <button id="prompt" hidden></button>
-<div id="keys">WASD move · Shift dash · Left click attack · Right click special · Q switch special · E talk · M map</div>
+<div id="npcLabel" hidden></div>
 
 <div id="stick"><div id="knob"></div></div>
 <div id="touch">
-  <button id="tMap">MAP</button><button id="tDash">DASH<br>»</button><button id="tSpecial">SPECIAL</button><button id="tAttack">ATTACK<br>/</button>
+  <button id="tMap">MAP</button><button id="tSwap">NEXT<br>SPELL</button><button id="tSpell">SPELL</button><button id="tDash">DASH<br>»</button><button id="tBlock">BLOCK</button><button id="tAttack">ATTACK<br>/</button>
 </div>
 
 <div id="mapView" hidden>

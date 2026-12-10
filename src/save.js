@@ -7,6 +7,7 @@ const fresh = () => ({
   spared: [],          // sins whose boss you have spared at least once
   weapons: ['sword'],  // unlocked weapons
   weapon: 'sword',     // equipped weapon
+  manaStyle: 'vial',   // how the mana meter looks: 'vial' or 'candle'
   endings: [],         // endings you have seen
   runs: 0,
   best: 0,             // deepest floor reached (1-7)

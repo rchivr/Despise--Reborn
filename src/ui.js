@@ -5,45 +5,61 @@ import { STATS, STAT_MAX, statCost, WEAPONS, SINS, SPELLS, JESTER_LINES, ENDINGS
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// ---------- HUD ----------
-const FACE = [
-  '  .-^-.  ',
-  ' /|###|\\ ',
-  ' |[o o]| ',
-  ' | =-= | ',
-  '  \\___/  ',
-].join('\n');
-$('face').textContent = FACE;
-
+// ---------- HUD: hearts for health, a vial or a candle for mana ----------
+const MANA_ROWS = 6;   // rows of ink in the vial, or of wax in the candle
+function vialArt(frac) {
+  const fill = Math.round(frac * MANA_ROWS);
+  const rows = ['   _   ', '  [_]  ', '  | |  ', ' /   \\ '];
+  const lines = rows.map(r => `<span class="glass">${r}</span>`);
+  for (let k = MANA_ROWS - 1; k >= 0; k--) {
+    const inside = k < fill ? (k === fill - 1 ? '~^~^~' : '#####') : '     ';
+    lines.push(`<span class="glass">|</span><span class="ink">${inside}</span><span class="glass">|</span>`);
+  }
+  lines.push('<span class="glass"> \\___/ </span>');
+  return lines.join('\n');
+}
+let flick = 0;
+function candleArt(frac) {
+  const wax = Math.ceil(frac * MANA_ROWS - 0.001), lines = [];
+  flick = (flick + 1) % 3;
+  const pad = MANA_ROWS - wax;            // the candle gets shorter as mana burns
+  for (let k = 0; k < pad; k++) lines.push('       ');
+  if (wax > 0) {
+    lines.push(`<span class="flame">   ${['(', ')', '|'][flick]}   </span>`, `<span class="flame">  (')  </span>`, '<span class="wax">  _|_  </span>');
+    for (let k = 0; k < wax; k++) lines.push(`<span class="wax"> |${k === 0 ? '~ ~' : '   '}| </span>`);
+  } else lines.push('<span class="glass">   ~   </span>', '<span class="glass">  ~    </span>', '<span class="glass">  _|_  </span>');
+  lines.push('<span class="glass">=======</span>');
+  return lines.join('\n');
+}
 let last = {};
 export function updateHUD(s) {
   // only touch the page when something changed, to keep phones smooth
   const set = (k, v, fn) => { if (last[k] !== v) { last[k] = v; fn(v); } };
-  set('hp', `${Math.ceil(s.hp)}/${s.hpMax}`, v => {
-    $('hpBar').querySelector('.fill').style.width = `${Math.max(0, s.hp / s.hpMax) * 100}%`;
-    $('hpBar').querySelector('.txt').textContent = v;
+  const half = Math.ceil(Math.max(0, s.hp) / 10);           // health in half hearts (20 HP per heart)
+  set('hp', `${half}/${s.hpMax}`, () => {
+    const n = Math.round(s.hpMax / 20);
+    $('hearts').innerHTML = Array.from({ length: n }, (_, k) => `<i class="${half >= k * 2 + 2 ? 'full' : half === k * 2 + 1 ? 'half' : ''}">♥</i>`).join('');
   });
-  set('mp', `${Math.floor(s.mp)}/${s.mpMax}`, v => {
-    $('mpBar').querySelector('.fill').style.width = `${Math.max(0, s.mp / s.mpMax) * 100}%`;
-    $('mpBar').querySelector('.txt').textContent = v;
+  const mf = Math.max(0, Math.min(1, s.mp / s.mpMax));
+  set('mp', `${s.manaStyle}${Math.round(mf * MANA_ROWS * 2)}${s.manaStyle === 'candle' ? Math.floor(performance.now() / 180) : ''}`, () => {
+    $('mana').innerHTML = s.manaStyle === 'candle' ? candleArt(mf) : vialArt(mf);
   });
-  set('shards', s.shards, v => $('shardCount').textContent = `◆ ${v}`);
-  set('sin', s.sinTotal, v => $('sinCount').textContent = `✝ ${v}`);
-  set('dash', `${s.dash}/${s.dashMax}`, () => {
-    $('dashPips').innerHTML = Array.from({ length: s.dashMax }, (_, i) => `<i class="${i < s.dash ? 'on' : ''}"></i>`).join('');
-  });
-  set('special', s.special.id + s.special.ready, () => {
-    $('slotSpecial').querySelector('.ico').textContent = s.special.icon;
-    $('specialName').textContent = s.special.label;
-    $('slotSpecial').classList.toggle('locked', !s.special.ready);
-  });
-  set('cdS', Math.round(s.special.cd * 20), () => $('slotSpecial').querySelector('.cd').style.height = `${s.special.cd * 100}%`);
-  set('cdD', Math.round(s.dashCd * 20), () => $('slotDash').querySelector('.cd').style.height = `${s.dashCd * 100}%`);
-  set('hurt', s.hurt > 0, v => $('portrait').classList.toggle('hurt', v));
+  set('inkc', s.manaColor, v => $('mana').style.setProperty('--ink-c', v));
+  set('hurt', s.hurt > 0, v => $('hud').classList.toggle('hurt', v));
 }
 export function resetHUD() { last = {}; }
 
-export function setFloorTag(text) { $('floorTag').textContent = text; }
+let toastT = 0;
+export function toast(text, ms = 1400) {
+  const t = $('toast'); t.textContent = text; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms);
+}
+export function npcLabel(text, x, y) {
+  const l = $('npcLabel');
+  if (!text) { l.hidden = true; return; }
+  l.hidden = false; if (l.textContent !== text) l.textContent = text;
+  l.style.left = `${x}px`; l.style.top = `${y}px`;
+}
 
 export function bossBar(name, frac) {
   const b = $('bossBar');
@@ -174,7 +190,8 @@ export function showCamp(profile, api) {
     const sins = SINS.map(s => `<span class="${sp.has(s.id) ? 'on' : ''}" title="${s.name}">${s.name}</span>`).join('');
     const ends = Object.keys(ENDINGS).map(k => `<span class="${profile.endings.includes(k) ? 'on' : ''}">${k}</span>`).join('');
     c.innerHTML = `<div class="campWrap">
-      <header><h1>The Last Camp</h1><p>At the edge of the kingdom. Runs survived: ${profile.runs} · Deepest floor: ${profile.best || '-'}/7</p><div class="bank">◆ ${profile.shards} shards</div></header>
+      <header><h1>The Last Camp</h1><p>At the edge of the kingdom. Runs survived: ${profile.runs} · Deepest floor: ${profile.best || '-'}/7</p><div class="bank">◆ ${profile.shards} shards</div>
+        <div class="manaPick">Mana look: <button data-mana="vial" ${profile.manaStyle !== 'candle' ? 'disabled' : ''}>Ink vial</button><button data-mana="candle" ${profile.manaStyle === 'candle' ? 'disabled' : ''}>Candle</button></div></header>
       <pre class="fire" aria-hidden="true">      (  )
      ( )( )
     ( ^  ^ )
@@ -189,6 +206,7 @@ export function showCamp(profile, api) {
     c.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { api.buy(b.dataset.buy); render(); });
     c.querySelectorAll('[data-wpn]').forEach(b => b.onclick = () => { api.equip(b.dataset.wpn); render(); });
     $('jesterTalk').onclick = () => { jesterI = (jesterI + 1) % JESTER_LINES.length; $('jesterLine').textContent = `"${JESTER_LINES[jesterI]}"`; };
+    c.querySelectorAll('[data-mana]').forEach(b => b.onclick = () => { api.mana(b.dataset.mana); render(); });
     $('descend').onclick = () => api.descend();
   };
   render(); c.hidden = false; c.scrollTop = 0;
